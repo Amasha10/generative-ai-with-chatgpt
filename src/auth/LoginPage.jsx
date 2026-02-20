@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import "./login.css";
 
@@ -12,16 +12,21 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function onSubmit(e) {
     e.preventDefault();
+    setError("");
 
     try {
+      setLoading(true);
       await login({ email, password, remember });
       navigate(from, { replace: true });
     } catch (err) {
-      setError("Invalid credentials");
+      setError(err?.message || "Invalid credentials");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -57,7 +62,16 @@ export default function LoginPage() {
           Remember me
         </label>
 
-        <button className="login-button">Login</button>
+        <button className="login-button" type="submit" disabled={loading}>
+          {loading ? "Signing in..." : "Sign in"}
+        </button>
+
+        <p style={{ marginTop: 12, textAlign: "center" }}>
+          Don't have an account?{" "}
+          <Link to="/signup" style={{ color: "#667eea", fontWeight: "bold" }}>
+            Sign up
+          </Link>
+        </p>
       </form>
     </div>
   );
